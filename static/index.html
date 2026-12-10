@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Huffman Compression Suite | DAA Project</title>
+  <link rel="stylesheet" href="style.css?v=20261030-null-metric-fix">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
+</head>
+<body>
+
+  <!-- Top Header & Navigation -->
+  <header>
+    <div class="header-container">
+      <div class="brand">
+        <div class="brand-icon">H</div>
+        <div>
+          <div class="brand-title">HUFFMAN LAB</div>
+          <div class="brand-subtitle">COMPRESSION STUDIO</div>
+        </div>
+      </div>
+      <nav class="nav-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="tab-playground">Workspace</button>
+        <button class="tab-btn" data-tab="tab-tree">Huffman Tree</button>
+        <button class="tab-btn" data-tab="tab-compare">Compare</button>
+        <button class="tab-btn" data-tab="tab-files">Files</button>
+        <button class="tab-btn" data-tab="tab-benchmark">Benchmarks</button>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero-shell">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="eyebrow"><span></span> DATA COMPRESSION · DAA PROJECT</div>
+        <h1>Less bits.<br><em>More meaning.</em></h1>
+        <p>Explore lossless compression with Huffman coding. Turn text into compact binary codes, inspect the tree logic, and decode it back — all in your browser.</p>
+        <div class="hero-pills"><span>↗ Lossless</span><span>⌘ Prefix-free codes</span><span>◇ No upload to server</span></div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="hero-core">H<span>↘</span></div>
+        <div class="bit bit-top">01001</div><div class="bit bit-left">10110</div><div class="bit bit-bottom">00101</div>
+        <div class="art-caption">HUFFMAN ENCODING <span>● LIVE</span></div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <div class="workspace-heading"><div><div class="eyebrow">THE WORKSPACE</div><h2>Compression studio</h2></div><div class="flow-label"><b>01</b> INPUT <span>→</span> ENCODE <span>→</span> DECODE</div></div>
+    <!-- TAB 1: PLAYGROUND -->
+    <section id="tab-playground" class="tab-content active">
+      <div class="card">
+        <div class="card-title">Interactive Text Compression Playground</div>
+        <div class="card-desc">Type any text or load a sample to inspect symbol frequencies, Huffman codes, and information-theoretic metrics.</div>
+
+        <div class="preset-bar">
+          <span class="preset-title">Presets:</span>
+          <button class="btn btn-secondary btn-sm" onclick="App.loadPreset('abracadabra')">abracadabra</button>
+          <button class="btn btn-secondary btn-sm" onclick="App.loadPreset('skewed')">Skewed Text</button>
+          <button class="btn btn-secondary btn-sm" onclick="App.loadPreset('all_equal')">All Equal</button>
+          <span class="preset-title" style="margin-left: 12px;">Or load sample:</span>
+          <select id="sample-select-playground" style="width: auto; padding: 4px 8px; font-size: 0.8rem;" onchange="App.loadSampleIntoPlayground(this.value)">
+            <option value="">-- Choose Sample File --</option>
+          </select>
+        </div>
+
+        <textarea id="playground-text" rows="4" placeholder="Enter text to analyze..."></textarea>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="App.analyzePlayground()">Analyze & Encode</button>
+          <button class="btn btn-secondary" onclick="App.sendPlaygroundToTree()">Open in Tree Builder &rarr;</button>
+        </div>
+      </div>
+
+      <!-- Statistics Dashboard -->
+      <div class="stats-grid" id="stats-dashboard">
+        <div class="stat-box">
+          <div class="stat-label">ASCII Size</div>
+          <div class="stat-value" id="stat-ascii-bits">0 b</div>
+          <div class="stat-sub" id="stat-total-bytes">0 bytes</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Huffman Encoded</div>
+          <div class="stat-value" id="stat-huffman-bits">0 b</div>
+          <div class="stat-sub" id="stat-saved-pct">0% saved</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Avg Bits / Symbol (L)</div>
+          <div class="stat-value" id="stat-avg-bits">0.00</div>
+          <div class="stat-sub">bits/byte</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Coding Efficiency (H/L)</div>
+          <div class="stat-value" id="stat-efficiency">0%</div>
+          <div class="stat-sub">H ≤ L < H + 1</div>
+        </div>
+        
+        
+      </div>
+
+      <!-- Code Comparison Table & Interactive Bitstream -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Huffman code table</div>
+          <div class="card-desc">Each symbol is assigned a prefix-free binary code. Hover over a row to highlight its occurrences in the encoded bitstream.</div>
+          <div class="table-container" style="max-height: 380px; overflow-y: auto;">
+            <table id="code-table">
+              <thead>
+                <tr>
+                  <th>Symbol</th>
+                  <th>Frequency</th>
+                  <th>Code</th>
+                  <th>Length</th>
+                </tr>
+              </thead>
+              <tbody id="code-table-body">
+                <tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Enter text above and click Analyze.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Color-Linked Encoded Bitstream</div>
+          <div class="card-desc">Hover over any binary code chunk to highlight its symbol in the table above.</div>
+          <div class="bitstream-box" id="bitstream-container">
+            <span style="color: var(--text-muted);">Encoded binary stream will appear here...</span>
+          </div>
+          <div style="margin-top: 12px; font-size: 0.8rem; color: var(--text-muted);" id="bitstream-info">
+            Bit chunks represent encoded characters.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TREE BUILDER -->
+    <section id="tab-tree" class="tab-content">
+      <div class="card">
+        <div class="card-title">Greedy Huffman Tree Visualizer</div>
+        <div class="card-desc">Watch the min-heap greedy choice algorithm build the optimal prefix code tree merge by merge. The two smallest subtrees in the heap are always chosen next.</div>
+
+        <div class="tree-controls">
+          <div style="display: flex; gap: 6px; align-items: center;">
+            <button class="btn btn-secondary btn-sm" onclick="App.treeFirst()">⏮ First</button>
+            <button class="btn btn-secondary btn-sm" onclick="App.treePrev()">◀ Prev</button>
+            <button class="btn btn-primary btn-sm" id="tree-play-btn" onclick="App.treePlayToggle()">▶ Play</button>
+            <button class="btn btn-secondary btn-sm" onclick="App.treeNext()">Next ▶</button>
+            <button class="btn btn-secondary btn-sm" onclick="App.treeFinal()">⏭ Final</button>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <input type="range" id="tree-slider" min="0" max="0" value="0" style="width: 180px;" oninput="App.treeSeek(this.value)">
+            <span class="step-indicator" id="tree-step-label">Step 0 of 0</span>
+          </div>
+        </div>
+
+        <!-- Description of current merge step -->
+        <div class="theory-callout" id="tree-step-desc" style="margin-bottom: 16px;">
+          Initialized min-heap with leaf symbols.
+        </div>
+
+        <!-- Visual Min-Heap Contents -->
+        <div>
+          <label>Current Priority Queue (Min-Heap):</label>
+          <div class="heap-forest-container" id="heap-chips-container">
+            <!-- Dynamic Heap Chips -->
+          </div>
+        </div>
+
+        <!-- Interactive SVG Canvas -->
+        <div class="svg-canvas-container" id="svg-canvas-box">
+          <svg id="tree-svg" width="100%" height="480"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: COMPARE ALGORITHMS -->
+    <section id="tab-compare" class="tab-content">
+      <div class="card">
+        <div class="card-title">Algorithm Comparison Matrix</div>
+        <div class="card-desc">Compare four compression algorithms on the same dataset: Huffman Coding, Word-level Huffman, LZW, and Run-Length Encoding.</div>
+
+        <div class="grid-2" style="margin-bottom: 16px;">
+          <div>
+            <label>Select Sample File:</label>
+            <select id="compare-sample-select" onchange="App.selectCompareSample(this.value)">
+              <option value="">-- Choose Sample File --</option>
+            </select>
+          </div>
+          <div>
+            <label>Or Upload Custom File:</label>
+            <input type="file" id="compare-file-input" onchange="App.uploadCompareFile(this.files[0])">
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="App.runComparison()">Run Comparison</button>
+        </div>
+      </div>
+
+      <!-- Comparison Chart & Results Table -->
+      <div class="card" id="compare-results-card" style="display: none;">
+        <div class="card-title">Compressed Sizes & Efficiency Comparison</div>
+        <div class="card-desc">Comparison against original byte size (red baseline) and theoretical Shannon byte-entropy bound (blue dashed line).</div>
+        
+        <div class="chart-container" id="compare-chart-box">
+          <svg id="compare-svg-chart" width="100%" height="320"></svg>
+        </div>
+
+        <div class="table-container" style="margin-top: 24px;">
+          <table id="compare-table">
+            <thead>
+              <tr>
+                <th>Algorithm</th>
+                <th>Paradigm</th>
+                <th>Time Complexity</th>
+                <th>Header Format</th>
+                <th>Compressed Size</th>
+                <th>Space Saved</th>
+                <th>Comp Time</th>
+                <th>Decomp Time</th>
+                <th>Verification</th>
+              </tr>
+            </thead>
+            <tbody id="compare-table-body"></tbody>
+          </table>
+        </div>
+
+        <!-- Automated Analytical Observations -->
+        <div class="observations-box" id="compare-observations-box">
+          <div class="observations-title">Automated Algorithmic Analysis</div>
+          <ul class="observations-list" id="compare-observations-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: COMPRESS FILES -->
+    <section id="tab-files" class="tab-content">
+      <div class="grid-2">
+        <!-- Compress Card -->
+        <div class="card">
+          <div class="card-title">Compress File</div>
+          <div class="card-desc">Upload any file, choose an algorithm, and download the compressed archive.</div>
+          
+          <div class="drop-zone" id="compress-dropzone" onclick="document.getElementById('file-to-compress').click()">
+            <div class="drop-icon">&darr;</div>
+            <div style="font-weight: 600;">Click or Drop file here to compress</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;" id="compress-file-name">Supports any text, UTF-8, code, or binary file</div>
+            <input type="file" id="file-to-compress" style="display: none;" onchange="App.handleFileToCompress(this.files[0])">
+          </div>
+
+          <div style="margin-top: 16px;">
+            <label>Select Algorithm:</label>
+            <select id="compress-algo-select">
+              <option value="huffman">Huffman Coding (.huf)</option>
+              <option value="word_huffman">Word-level Huffman (.whf)</option>
+              <option value="lzw">LZW (.lzw)</option>
+              <option value="rle">Run-Length Encoding (.rle)</option>
+            </select>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-primary" id="btn-do-compress" onclick="App.executeCompress()">Compress & Download</button>
+          </div>
+
+          <div id="compress-result-box" style="margin-top: 16px; display: none;">
+            <div class="theory-callout" style="background: var(--surface-hover);">
+              <div><strong>Original:</strong> <span id="res-orig-size"></span> | SHA-256: <code id="res-orig-sha"></code></div>
+              <div style="margin-top: 4px;"><strong>Compressed:</strong> <span id="res-comp-size"></span> (<span id="res-saved-pct"></span> saved) | Time: <span id="res-comp-time"></span></div>
+              <div style="margin-top: 4px;"><strong>SHA-256:</strong> <code id="res-comp-sha"></code></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Decompress Card -->
+        <div class="card">
+          <div class="card-title">Decompress & Verify</div>
+          <div class="card-desc">Upload any compressed file. Magic numbers are automatically detected without prior knowledge of the algorithm.</div>
+
+          <div class="drop-zone" id="decompress-dropzone" onclick="document.getElementById('file-to-decompress').click()">
+            <div class="drop-icon">&uarr;</div>
+            <div style="font-weight: 600;">Click or Drop compressed file here</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;" id="decompress-file-name">Accepts .huf, .hfc, .shf, .whf, .lzw, .rle</div>
+            <input type="file" id="file-to-decompress" style="display: none;" onchange="App.handleFileToDecompress(this.files[0])">
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-primary" id="btn-do-decompress" onclick="App.executeDecompress()">Decompress & Download</button>
+          </div>
+
+          <div id="decompress-result-box" style="margin-top: 16px; display: none;">
+            <div class="theory-callout" style="background: var(--surface-hover);">
+              <div><strong>Detected Algorithm:</strong> <span id="res-dec-algo" class="code-badge"></span></div>
+              <div style="margin-top: 4px;"><strong>Restored Size:</strong> <span id="res-dec-size"></span> in <span id="res-dec-time"></span></div>
+              <div style="margin-top: 4px;"><strong>Restored SHA-256:</strong> <code id="res-dec-sha"></code></div>
+              <div style="margin-top: 8px;">
+                <span class="badge-verified" id="res-dec-badge">&check; Byte-for-Byte Lossless Verified</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: BENCHMARK -->
+    <section id="tab-benchmark" class="tab-content">
+      <div class="card">
+        <div class="card-title">Empirical Complexity & Performance Benchmark</div>
+        <div class="card-desc">Measures execution time against input size (50 KB to 500 KB) across four compression algorithms to compare their practical scaling.</div>
+        <button class="btn btn-primary" onclick="App.runBenchmark()">Run Comprehensive Benchmark</button>
+      </div>
+
+      <div class="card" id="benchmark-results-box" style="display: none;">
+        <div class="card-title">Running Time vs Input Size (Linear Scaling O(n))</div>
+        <div class="chart-container" id="bench-time-chart-box">
+          <svg id="bench-time-svg" width="100%" height="320"></svg>
+        </div>
+
+        <div class="card-title" style="margin-top: 32px;">Space Saved % vs Input Size</div>
+        <div class="chart-container" id="bench-saved-chart-box">
+          <svg id="bench-saved-svg" width="100%" height="280"></svg>
+        </div>
+
+        <div class="table-container" style="margin-top: 24px;">
+          <table id="bench-table">
+            <thead>
+              <tr id="bench-table-head">
+                <th>Size (KB)</th>
+              </tr>
+            </thead>
+            <tbody id="bench-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js?v=20261030-null-metric-fix"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+The library on the corner of the old market had been open for almost ninety years. Its wooden shelves leaned slightly to the left, as if tired from holding so many books for so long, and the floor creaked in the same three places every morning when the librarian walked in to open the windows.
+
+Nobody remembered exactly who had built it. Some people said it was a merchant who loved poetry and wanted the town to have a quiet place to read. Others said it was a schoolteacher who had collected books one by one, buying a new one every month with whatever money she could save. The truth was probably somewhere in between, and the librarian liked it that way. A building with a mystery, she said, was a building people would keep visiting.
+
+Every afternoon, students came in after their classes. They sat at the long table near the window, spreading out notebooks and arguing about mathematics, history, and whether it was fair that exams always seemed to happen in the same week. Older readers preferred the armchairs at the back, where the light was softer and the noise of the street could barely be heard.
+
+In the evenings, when the sun went down and the lamps came on, the library changed. The shelves cast long shadows across the floor, and the room felt larger than it really was. The librarian would walk slowly between the rows, putting books back where they belonged, straightening the ones that had been pushed too far in, and noticing which titles had been borrowed most that week.
+
+She kept a small notebook for this. On each page she wrote the date and the names of the books that had left the building. Over the years the notebook had become a kind of map of the town's curiosity. In winter, people read adventure stories and long novels. In spring, they wanted gardening guides and travel books. Before exams, the science and mathematics sections were nearly empty, and after exams, the comedy shelf was suddenly very popular.
+
+One day a young boy asked her why she bothered writing everything down. She smiled and told him that the most common things deserve the shortest names, and the rare things can afford to have longer ones. He did not understand what she meant, and she did not explain. Years later, sitting in a lecture about compression algorithms, he finally did.
