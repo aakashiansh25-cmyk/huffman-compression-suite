@@ -164,3 +164,5 @@ Measured space saved on benchmark datasets:
 3. **Word-Level Huffman**: Suffers on small files due to vocabulary header overhead, but outperforms byte-level Huffman on large English text.
 4. **LZW**: Surpasses single-byte Shannon entropy on large corpora by exploiting multi-character repeated substrings.
 5. **RLE**: Expands natural text by ~95% where run lengths are 1, but excels on repetitive data.
+
+
